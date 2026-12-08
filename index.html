@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>代购账本</title>
+  <meta name="theme-color" content="#7162e8" />
+  <meta name="description" content="记录代购订单、成本和利润的个人经营工作台" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/app.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">购</span><div><strong>代购账本</strong><small>Purchase Ledger</small></div></div>
+    <nav>
+      <button class="nav-item active" data-view="dashboard">⌂ <span>工作台</span></button>
+      <button class="nav-item" data-view="orders">▣ <span>采购管理</span></button>
+      <button class="nav-item" data-view="reports">◒ <span>利润分析</span></button>
+      <button class="nav-item" data-view="customers">♧ <span>客户管理</span></button>
+      <button class="nav-item" data-view="analysis">✦ <span>AI 商业分析师</span></button>
+    </nav>
+    <div class="sidebar-tip"><span>✦</span><p>记录得越完整，利润看得越清楚。</p></div>
+    <div class="sidebar-foot">本地保存 · 离线可用</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow">WELCOME BACK</p><h1 id="page-title">工作台</h1></div><div class="top-actions"><button class="ghost install-button" id="install-app" hidden>安装应用</button><button class="primary" id="open-add">＋ 新增订单</button></div></header>
+    <section id="dashboard" class="view active-view">
+      <div class="hero"><div><p class="eyebrow light">今日经营概览</p><h2 id="hero-date"></h2><p>把每一笔代购，变成看得见的收益。</p></div><div class="hero-spark">↗</div></div>
+      <div class="metric-grid"><article class="metric"><span>今日销售额</span><strong id="today-sales">¥0.00</strong><em class="green">销售收入</em></article><article class="metric"><span>今日利润</span><strong id="today-profit">¥0.00</strong><em class="purple">扣除成本后</em></article><article class="metric"><span>今日订单</span><strong id="today-orders">0</strong><em class="orange">笔订单</em></article><article class="metric"><span>平均利润率</span><strong id="today-margin">0%</strong><em class="blue">今日表现</em></article></div>
+      <div class="section-row"><div class="panel recent"><div class="panel-title"><div><h3>最近订单</h3><p>最新记录一览</p></div><button class="text-btn" data-goto="orders">查看全部 →</button></div><div id="recent-list" class="order-list"></div></div><div class="panel quick"><div class="panel-title"><div><h3>本周趋势</h3><p>销售额与利润</p></div></div><div id="week-bars" class="bars"></div><div class="legend"><span><i class="sale-dot"></i>销售额</span><span><i class="profit-dot"></i>利润</span></div></div></div>
+    </section>
+
+    <section id="orders" class="view"><div class="toolbar"><div><h2>订单记录</h2><p>管理客户购买的每一件商品</p></div><div class="filters"><input id="search" placeholder="搜索客户或商品" /><input id="date-filter" type="date" /><button class="ghost" id="export-btn">导出 CSV</button></div></div><div class="panel table-panel"><table><thead><tr><th>日期</th><th>客户 / 商品</th><th>购买价</th><th>折扣</th><th>商品成本</th><th>清关费用</th><th>利润</th><th></th></tr></thead><tbody id="orders-body"></tbody></table><div id="empty-orders" class="empty">还没有订单，点击右上角新增第一笔吧。</div></div></section>
+
+    <section id="reports" class="view"><div class="toolbar"><div><h2>利润分析</h2><p>物流、清关、汇率、毛利和净利润</p></div><div class="period-tabs"><button class="period active" data-period="day">日</button><button class="period" data-period="week">周</button><button class="period" data-period="month">月</button></div></div><div class="report-cards"><article class="report-card"><span>销售额</span><strong id="report-sales">¥0.00</strong></article><article class="report-card"><span>总成本</span><strong id="report-cost">¥0.00</strong></article><article class="report-card"><span>净利润</span><strong id="report-profit">¥0.00</strong></article><article class="report-card"><span>利润率</span><strong id="report-margin">0%</strong></article></div><div class="panel report-chart"><div class="panel-title"><div><h3 id="report-title">今日明细</h3><p>收入与利润分布</p></div></div><div id="report-bars" class="report-bars"></div></div></section>
+
+    <section id="customers" class="view"><div class="toolbar"><div><h2>客户管理</h2><p>客户画像、购买记录、复购和偏好</p></div><button class="primary" id="customer-add">＋ 新增订单</button></div><div class="panel table-panel"><table><thead><tr><th>客户</th><th>购买次数</th><th>累计消费</th><th>累计利润</th><th>最近购买</th><th>常购商品</th></tr></thead><tbody id="customers-body"></tbody></table><div id="empty-customers" class="empty">录入订单后，这里会自动生成客户档案。</div></div></section>
+
+    <section id="analysis" class="view"><div class="toolbar"><div><h2>AI 商业分析师</h2><p>根据你的经营数据生成行动建议</p></div><button class="primary" id="refresh-analysis">重新分析</button></div><div class="metric-grid"><article class="metric"><span>累计订单</span><strong id="analysis-orders">0</strong><em class="blue">数据基础</em></article><article class="metric"><span>累计客户</span><strong id="analysis-customers">0</strong><em class="purple">客户资产</em></article><article class="metric"><span>复购客户</span><strong id="analysis-repeat">0</strong><em class="green">客户粘性</em></article><article class="metric"><span>平均客单价</span><strong id="analysis-ticket">¥0.00</strong><em class="orange">经营效率</em></article></div><div id="analysis-list" class="insight-list"></div></section>
+  </main>
+
+  <div class="modal-backdrop" id="modal"><div class="modal"><div class="modal-head"><div><p class="eyebrow">NEW RECORD</p><h2>新增订单</h2></div><button class="close" id="close-modal">×</button></div><form id="order-form"><div class="form-grid"><label>购买日期<input type="date" name="date" required /></label><label>客户姓名<input name="customer" placeholder="例如：小林" required /></label><label class="wide">商品名称<input name="product" placeholder="例如：奶油风外套" required /></label><label>商品售价<input type="number" name="sale" min="0" step="0.01" placeholder="0.00" required /></label><label>折扣金额<input type="number" name="discount" min="0" step="0.01" placeholder="0.00" value="0" /></label><label>商品成本<input type="number" name="cost" min="0" step="0.01" placeholder="0.00" required /></label><label>清关费用<input type="number" name="customs" min="0" step="0.01" placeholder="0.00" value="0" /></label><label>备注（可选）<input name="note" placeholder="尺码、颜色等" /></label></div><div class="calc-preview">预计利润 <strong id="preview-profit">¥0.00</strong><span>售价 - 折扣 - 商品成本 - 清关费用</span></div><button class="primary full" type="submit">保存订单</button></form></div></div>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
