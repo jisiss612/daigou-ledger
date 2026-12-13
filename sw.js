@@ -1,4 +1,4 @@
-const CACHE = 'daigou-ledger-shell-v3';
+const CACHE = 'daigou-ledger-shell-v4';
 const FILES = [
   './',
   './index.html',

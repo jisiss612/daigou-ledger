@@ -48,14 +48,16 @@
     <div class="form-section wide">采购与报价</div>
     <label>原价币种<select name="currency"><option value="EUR">欧元 EUR</option><option value="USD">美元 USD</option><option value="GBP">英镑 GBP</option><option value="JPY">日元 JPY</option><option value="CNY">人民币 CNY</option></select></label>
     <label>原价<input type="number" name="originalPrice" min="0" step="0.01" placeholder="0.00" /></label>
-    <label>折后比例<input type="number" name="dealRate" min="0" max="100" step="0.01" value="90" /><small>例如 90 表示按原价的 90% 购买</small></label>
-    <label>换算汇率<input type="number" name="exchangeRate" min="0" step="0.0001" placeholder="例如 7.50" /></label>
+    <label>客户折后比例<input type="number" name="dealRate" min="0" max="100" step="0.01" value="90" /><small>欧元默认按零售价的 90% 报给客户</small></label>
+    <label>客户报价汇率<input type="number" name="exchangeRate" min="0" step="0.0001" value="7.5" /><small>欧元默认 7.50，可按当天汇率调整</small></label>
     <label class="wide">客户成交价（人民币）<input type="number" name="sale" min="0" step="0.01" placeholder="自动计算，也可手动调整" required /></label>
     <div class="form-section wide">成本与履约费用（人民币）</div>
-    <label>退税后商品成本<input type="number" name="cost" min="0" step="0.01" placeholder="0.00" required /></label><label>国际物流<input type="number" name="shipping" min="0" step="0.01" value="0" /></label>
+    <label>自购成本折算比例<input type="number" name="costRate" min="0" max="100" step="0.01" value="81" /><small>欧元默认按零售价的 81% 计算</small></label>
+    <label>自购成本汇率<input type="number" name="costExchangeRate" min="0" step="0.0001" value="7.25" /><small>欧元默认 7.25，可按实际调整</small></label>
+    <label>自购商品成本<input type="number" name="cost" min="0" step="0.01" placeholder="欧元自动计算，其他币种手动填写" required /></label><label>国际物流<input type="number" name="shipping" min="0" step="0.01" value="0" /></label>
     <label>清关费用<input type="number" name="customs" min="0" step="0.01" value="0" /></label><label>国内运费<input type="number" name="localDelivery" min="0" step="0.01" value="0" /></label>
     <label class="wide">其他费用<input type="number" name="otherCosts" min="0" step="0.01" value="0" /></label>
-    <label class="wide">备注<input name="note" placeholder="支付状态、物流信息或其他说明" /></label>
+    <label class="wide">备注<input name="note" placeholder="支付状态、物流信息或其他说明" /></label><p class="wide currency-note" id="currency-note">欧元自动计算：客户价 = 零售价 × 90% × 客户汇率；自购成本 = 零售价 × 81% × 自购汇率。</p>
   </div><div class="calc-preview">预计净利润 <strong id="preview-profit">¥0.00</strong><span id="profit-breakdown">成交价 - 退税后成本 - 物流 - 清关 - 其他费用</span></div><button class="primary full" type="submit">保存订单</button></form></div></div>
   <script src="app.js"></script>
   <script>

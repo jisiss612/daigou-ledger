@@ -92,24 +92,38 @@ function totals(list){
 function updateOrderPreview(){
   const f=$('#order-form');
   const original=+f.elements.originalPrice.value||0;
-  const rate=+f.elements.dealRate.value||0;
-  const fx=+f.elements.exchangeRate.value||0;
-  if(original&&fx&&document.activeElement!==f.elements.sale){
-    f.elements.sale.value=(original*rate/100*fx).toFixed(2);
+  if(f.elements.currency.value==='EUR'){
+    const saleRate=+f.elements.dealRate.value||0;
+    const saleFx=+f.elements.exchangeRate.value||0;
+    const costRate=+f.elements.costRate.value||0;
+    const costFx=+f.elements.costExchangeRate.value||0;
+    if(original&&saleFx&&document.activeElement!==f.elements.sale){
+      f.elements.sale.value=String(original*saleRate/100*saleFx);
+    }
+    if(original&&costFx&&document.activeElement!==f.elements.cost){
+      f.elements.cost.value=String(original*costRate/100*costFx);
+    }
+    $('#currency-note').textContent='欧元自动计算：客户价 = 零售价 × 客户折后比例 × 客户报价汇率；自购成本 = 零售价 × 自购成本折算比例 × 自购成本汇率。';
+  }else{
+    $('#currency-note').textContent='英镑及其他币种暂不自动计算，请手动填写客户成交价和自购商品成本；英镑规则之后再设置。';
   }
   const profit=(+f.elements.sale.value||0)-(+f.elements.discount.value||0)-(+f.elements.cost.value||0)
     -(+f.elements.shipping.value||0)-(+f.elements.customs.value||0)-(+f.elements.localDelivery.value||0)-(+f.elements.otherCosts.value||0);
   $('#preview-profit').textContent=money(profit);
 }
-['originalPrice','dealRate','exchangeRate','sale','discount','cost','shipping','customs','localDelivery','otherCosts'].forEach(name=>{
+['originalPrice','dealRate','exchangeRate','costRate','costExchangeRate','sale','discount','cost','shipping','customs','localDelivery','otherCosts'].forEach(name=>{
   $('#order-form').elements[name].addEventListener('input',updateOrderPreview);
 });
+$('#order-form').elements.currency.addEventListener('change',updateOrderPreview);
 const openOrderModal=openModal;
 openModal=function(){
   openOrderModal();
   const f=$('#order-form');
   f.elements.currency.value='EUR';
   f.elements.dealRate.value='90';
+  f.elements.exchangeRate.value='7.5';
+  f.elements.costRate.value='81';
+  f.elements.costExchangeRate.value='7.25';
   f.elements.discount.value='0';
   ['shipping','customs','localDelivery','otherCosts'].forEach(n=>f.elements[n].value='0');
   updateOrderPreview();
@@ -118,7 +132,7 @@ $('#order-form').onsubmit=e=>{
   e.preventDefault();
   const f=new FormData(e.target),o=Object.fromEntries(f);
   o.id=crypto.randomUUID();
-  ['originalPrice','dealRate','exchangeRate','sale','discount','cost','shipping','customs','localDelivery','otherCosts'].forEach(k=>o[k]=Number(o[k])||0);
+  ['originalPrice','dealRate','exchangeRate','costRate','costExchangeRate','sale','discount','cost','shipping','customs','localDelivery','otherCosts'].forEach(k=>o[k]=Number(o[k])||0);
   orders.push(o);save();closeModal();
 };
 renderAll();
