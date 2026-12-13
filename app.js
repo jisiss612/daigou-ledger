@@ -89,18 +89,21 @@ function totals(list){
   });
   return {sales,cost,profit,margin:sales?profit/sales*100:0};
 }
-function updateOrderPreview(){
+function updateOrderPreview(event){
   const f=$('#order-form');
   const original=+f.elements.originalPrice.value||0;
+  // Typing directly into either final amount is a manual override. Changes to
+  // the retail price, rates, or currency should always refresh both formulas.
+  const manualAmountEdit=event?.target?.name==='sale'||event?.target?.name==='cost';
   if(f.elements.currency.value==='EUR'){
     const saleRate=+f.elements.dealRate.value||0;
     const saleFx=+f.elements.exchangeRate.value||0;
     const costRate=+f.elements.costRate.value||0;
     const costFx=+f.elements.costExchangeRate.value||0;
-    if(original&&saleFx&&document.activeElement!==f.elements.sale){
+    if(!manualAmountEdit&&original&&saleFx){
       f.elements.sale.value=String(original*saleRate/100*saleFx);
     }
-    if(original&&costFx&&document.activeElement!==f.elements.cost){
+    if(!manualAmountEdit&&original&&costFx){
       f.elements.cost.value=String(original*costRate/100*costFx);
     }
     $('#currency-note').textContent='欧元自动计算：客户价 = 零售价 × 客户折后比例 × 客户报价汇率；自购成本 = 零售价 × 自购成本折算比例 × 自购成本汇率。';
@@ -135,4 +138,13 @@ $('#order-form').onsubmit=e=>{
   ['originalPrice','dealRate','exchangeRate','costRate','costExchangeRate','sale','discount','cost','shipping','customs','localDelivery','otherCosts'].forEach(k=>o[k]=Number(o[k])||0);
   orders.push(o);save();closeModal();
 };
+// Delegate from the form so recalculation remains reliable across browser/PWA input controls.
+const orderForm=$('#order-form');
+orderForm.addEventListener('input',event=>{
+  if(event.target.matches('input,select')) updateOrderPreview();
+},true);
+orderForm.addEventListener('change',event=>{
+  if(event.target.matches('input,select')) updateOrderPreview();
+},true);
+updateOrderPreview();
 renderAll();
