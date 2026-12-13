@@ -2,7 +2,7 @@ const KEY='daigou-orders-v1';
 let orders=JSON.parse(localStorage.getItem(KEY)||'[]');
 let reportPeriod='day';
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-const money=n=>'¥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>{const value=Number(n||0);return '¥'+(Math.round((value+Math.sign(value)*1e-8)*100)/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const dateKey=d=>new Date(d+'T00:00:00').toISOString().slice(0,10);
 const today=dateKey(new Date().toLocaleDateString('en-CA'));
 const fmtDate=d=>new Date(d+'T00:00:00').toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
@@ -16,7 +16,7 @@ function renderReports(){let list=orders;const now=new Date();if(reportPeriod===
 function renderAll(){renderDashboard();renderOrders();renderReports()}
 $$('.nav-item').forEach(b=>b.onclick=()=>{ $$('.nav-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');$$('.view').forEach(x=>x.classList.remove('active-view'));$('#'+b.dataset.view).classList.add('active-view');$('#page-title').textContent=b.textContent.trim()});$$('[data-goto="orders"]').forEach(b=>b.onclick=()=>$('.nav-item[data-view="orders"]').click());
 function openModal(){const f=$('#order-form');f.reset();f.date.value=today;$('#preview-profit').textContent=money(0);$('#modal').classList.add('show')}function closeModal(){$('#modal').classList.remove('show')}$('#open-add').onclick=openModal;$('#close-modal').onclick=closeModal;$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-['sale','discount','cost'].forEach(n=>$('#order-form').elements[n].oninput=()=>{const f=$('#order-form');$('#preview-profit').textContent=money(+f.sale.value-(+f.discount.value||0)-(+f.cost.value||0))});$('#order-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),o=Object.fromEntries(f);o.id=crypto.randomUUID();o.sale=+o.sale;o.discount=+o.discount||0;o.cost=+o.cost;orders.push(o);save();closeModal()};$('#search').oninput=renderOrders;$('#date-filter').oninput=renderOrders;$$('.period').forEach(b=>b.onclick=()=>{$$('.period').forEach(x=>x.classList.remove('active'));b.classList.add('active');reportPeriod=b.dataset.period;renderReports()});$('#export-btn').onclick=()=>{const rows=[['日期','客户','商品','售价','折扣','成本','利润'],...orders.map(o=>[o.date,o.customer,o.product,o.sale,o.discount,o.cost,o.sale-o.discount-o.cost])];const blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='代购订单.csv';a.click()};
+['sale','cost'].forEach(n=>$('#order-form').elements[n].oninput=()=>{const f=$('#order-form');$('#preview-profit').textContent=money(+f.sale.value-(+f.elements.discount?.value||0)-(+f.cost.value||0))});$('#order-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),o=Object.fromEntries(f);o.id=crypto.randomUUID();o.sale=+o.sale;o.discount=+o.discount||0;o.cost=+o.cost;orders.push(o);save();closeModal()};$('#search').oninput=renderOrders;$('#date-filter').oninput=renderOrders;$$('.period').forEach(b=>b.onclick=()=>{$$('.period').forEach(x=>x.classList.remove('active'));b.classList.add('active');reportPeriod=b.dataset.period;renderReports()});$('#export-btn').onclick=()=>{const rows=[['日期','客户','商品','售价','折扣','成本','利润'],...orders.map(o=>[o.date,o.customer,o.product,o.sale,o.discount,o.cost,o.sale-o.discount-o.cost])];const blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='代购订单.csv';a.click()};
 renderAll();
 
 // Shared data views: procurement, profit, customers and business analysis.
@@ -55,7 +55,7 @@ function renderAnalysis(){
   $('#analysis-list').innerHTML=insights.map(x=>`<div class="panel insight"><span class="insight-icon">✦</span><div><h3>${x[0]}</h3><p>${x[1]}</p></div></div>`).join('');
 }
 function renderAll(){renderDashboard();renderOrders();renderReports();renderCustomers();renderAnalysis()}
-['sale','discount','cost','customs'].forEach(n=>$('#order-form').elements[n].oninput=()=>{const f=$('#order-form');$('#preview-profit').textContent=money(+f.sale.value-(+f.discount.value||0)-(+f.cost.value||0)-(+f.customs.value||0))});
+['sale','cost','customs'].forEach(n=>$('#order-form').elements[n].oninput=()=>{const f=$('#order-form');$('#preview-profit').textContent=money(+f.sale.value-(+f.elements.discount?.value||0)-(+f.cost.value||0)-(+f.customs.value||0))});
 $('#order-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),o=Object.fromEntries(f);o.id=crypto.randomUUID();o.sale=+o.sale;o.discount=+o.discount||0;o.cost=+o.cost;o.customs=+o.customs||0;orders.push(o);save();closeModal()};
 $('#export-btn').onclick=()=>{const rows=[['日期','客户','商品','售价','折扣','商品成本','清关费用','利润'],...orders.map(o=>[o.date,o.customer,o.product,o.sale,o.discount,o.cost,o.customs||0,orderProfit(o)])];const blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='代购订单.csv';a.click()};
 $('#customer-add').onclick=openModal;$('#refresh-analysis').onclick=renderAnalysis;renderAll();
@@ -89,45 +89,53 @@ function totals(list){
   });
   return {sales,cost,profit,margin:sales?profit/sales*100:0};
 }
+let manualSaleOverride=false,manualCostOverride=false;
 function updateOrderPreview(event){
   const f=$('#order-form');
+  const changed=event?.target?.name;
+  if(changed==='sale') manualSaleOverride=true;
+  else if(changed==='cost') manualCostOverride=true;
+  else if(changed==='currency') manualSaleOverride=manualCostOverride=false;
+  else {
+    if(['originalPrice','dealRate','exchangeRate'].includes(changed)) manualSaleOverride=false;
+    if(['originalPrice','costRate','costExchangeRate'].includes(changed)) manualCostOverride=false;
+  }
   const original=+f.elements.originalPrice.value||0;
   // Typing directly into either final amount is a manual override. Changes to
   // the retail price, rates, or currency should always refresh both formulas.
-  const manualAmountEdit=event?.target?.name==='sale'||event?.target?.name==='cost';
   if(f.elements.currency.value==='EUR'){
     const saleRate=+f.elements.dealRate.value||0;
     const saleFx=+f.elements.exchangeRate.value||0;
     const costRate=+f.elements.costRate.value||0;
     const costFx=+f.elements.costExchangeRate.value||0;
-    if(!manualAmountEdit&&original&&saleFx){
+    if(!manualSaleOverride&&original&&saleFx){
       f.elements.sale.value=String(original*saleRate/100*saleFx);
     }
-    if(!manualAmountEdit&&original&&costFx){
+    if(!manualCostOverride&&original&&costFx){
       f.elements.cost.value=String(original*costRate/100*costFx);
     }
     $('#currency-note').textContent='欧元自动计算：客户价 = 零售价 × 客户折后比例 × 客户报价汇率；自购成本 = 零售价 × 自购成本折算比例 × 自购成本汇率。';
   }else{
     $('#currency-note').textContent='英镑及其他币种暂不自动计算，请手动填写客户成交价和自购商品成本；英镑规则之后再设置。';
   }
-  const profit=(+f.elements.sale.value||0)-(+f.elements.discount.value||0)-(+f.elements.cost.value||0)
+  const profit=(+f.elements.sale.value||0)-(+f.elements.discount?.value||0)-(+f.elements.cost.value||0)
     -(+f.elements.shipping.value||0)-(+f.elements.customs.value||0)-(+f.elements.localDelivery.value||0)-(+f.elements.otherCosts.value||0);
   $('#preview-profit').textContent=money(profit);
 }
-['originalPrice','dealRate','exchangeRate','costRate','costExchangeRate','sale','discount','cost','shipping','customs','localDelivery','otherCosts'].forEach(name=>{
+['originalPrice','dealRate','exchangeRate','costRate','costExchangeRate','sale','cost','shipping','customs','localDelivery','otherCosts'].forEach(name=>{
   $('#order-form').elements[name].addEventListener('input',updateOrderPreview);
 });
 $('#order-form').elements.currency.addEventListener('change',updateOrderPreview);
 const openOrderModal=openModal;
 openModal=function(){
   openOrderModal();
+  manualSaleOverride=false;manualCostOverride=false;
   const f=$('#order-form');
   f.elements.currency.value='EUR';
   f.elements.dealRate.value='90';
   f.elements.exchangeRate.value='7.5';
   f.elements.costRate.value='81';
   f.elements.costExchangeRate.value='7.25';
-  f.elements.discount.value='0';
   ['shipping','customs','localDelivery','otherCosts'].forEach(n=>f.elements[n].value='0');
   updateOrderPreview();
 };
@@ -141,10 +149,10 @@ $('#order-form').onsubmit=e=>{
 // Delegate from the form so recalculation remains reliable across browser/PWA input controls.
 const orderForm=$('#order-form');
 orderForm.addEventListener('input',event=>{
-  if(event.target.matches('input,select')) updateOrderPreview();
+  if(event.target.matches('input,select')) updateOrderPreview(event);
 },true);
 orderForm.addEventListener('change',event=>{
-  if(event.target.matches('input,select')) updateOrderPreview();
+  if(event.target.matches('input,select')) updateOrderPreview(event);
 },true);
 updateOrderPreview();
 renderAll();
