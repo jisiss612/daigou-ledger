@@ -75,3 +75,50 @@ window.addEventListener('beforeinstallprompt',event=>{
   };
 });
 window.addEventListener('appinstalled',()=>{$('#install-app').hidden=true;installPrompt=null});
+
+// Order economics: keep legacy fields intact while adding foreign-currency cost detail.
+function orderProfit(o){
+  return (+o.sale||0)-(+o.discount||0)-(+o.cost||0)-(+o.shipping||0)-(+o.customs||0)-(+o.localDelivery||0)-(+o.otherCosts||0);
+}
+function totals(list){
+  let sales=0,cost=0,profit=0;
+  list.forEach(o=>{
+    sales+=(+o.sale||0)-(+o.discount||0);
+    cost+=(+o.cost||0)+(+o.shipping||0)+(+o.customs||0)+(+o.localDelivery||0)+(+o.otherCosts||0);
+    profit+=orderProfit(o);
+  });
+  return {sales,cost,profit,margin:sales?profit/sales*100:0};
+}
+function updateOrderPreview(){
+  const f=$('#order-form');
+  const original=+f.elements.originalPrice.value||0;
+  const rate=+f.elements.dealRate.value||0;
+  const fx=+f.elements.exchangeRate.value||0;
+  if(original&&fx&&document.activeElement!==f.elements.sale){
+    f.elements.sale.value=(original*rate/100*fx).toFixed(2);
+  }
+  const profit=(+f.elements.sale.value||0)-(+f.elements.discount.value||0)-(+f.elements.cost.value||0)
+    -(+f.elements.shipping.value||0)-(+f.elements.customs.value||0)-(+f.elements.localDelivery.value||0)-(+f.elements.otherCosts.value||0);
+  $('#preview-profit').textContent=money(profit);
+}
+['originalPrice','dealRate','exchangeRate','sale','discount','cost','shipping','customs','localDelivery','otherCosts'].forEach(name=>{
+  $('#order-form').elements[name].addEventListener('input',updateOrderPreview);
+});
+const openOrderModal=openModal;
+openModal=function(){
+  openOrderModal();
+  const f=$('#order-form');
+  f.elements.currency.value='EUR';
+  f.elements.dealRate.value='90';
+  f.elements.discount.value='0';
+  ['shipping','customs','localDelivery','otherCosts'].forEach(n=>f.elements[n].value='0');
+  updateOrderPreview();
+};
+$('#order-form').onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),o=Object.fromEntries(f);
+  o.id=crypto.randomUUID();
+  ['originalPrice','dealRate','exchangeRate','sale','discount','cost','shipping','customs','localDelivery','otherCosts'].forEach(k=>o[k]=Number(o[k])||0);
+  orders.push(o);save();closeModal();
+};
+renderAll();

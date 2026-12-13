@@ -41,7 +41,22 @@
     <section id="analysis" class="view"><div class="toolbar"><div><h2>AI 商业分析师</h2><p>根据你的经营数据生成行动建议</p></div><button class="primary" id="refresh-analysis">重新分析</button></div><div class="metric-grid"><article class="metric"><span>累计订单</span><strong id="analysis-orders">0</strong><em class="blue">数据基础</em></article><article class="metric"><span>累计客户</span><strong id="analysis-customers">0</strong><em class="purple">客户资产</em></article><article class="metric"><span>复购客户</span><strong id="analysis-repeat">0</strong><em class="green">客户粘性</em></article><article class="metric"><span>平均客单价</span><strong id="analysis-ticket">¥0.00</strong><em class="orange">经营效率</em></article></div><div id="analysis-list" class="insight-list"></div></section>
   </main>
 
-  <div class="modal-backdrop" id="modal"><div class="modal"><div class="modal-head"><div><p class="eyebrow">NEW RECORD</p><h2>新增订单</h2></div><button class="close" id="close-modal">×</button></div><form id="order-form"><div class="form-grid"><label>购买日期<input type="date" name="date" required /></label><label>客户姓名<input name="customer" placeholder="例如：小林" required /></label><label class="wide">商品名称<input name="product" placeholder="例如：奶油风外套" required /></label><label>商品售价<input type="number" name="sale" min="0" step="0.01" placeholder="0.00" required /></label><label>折扣金额<input type="number" name="discount" min="0" step="0.01" placeholder="0.00" value="0" /></label><label>商品成本<input type="number" name="cost" min="0" step="0.01" placeholder="0.00" required /></label><label>清关费用<input type="number" name="customs" min="0" step="0.01" placeholder="0.00" value="0" /></label><label>备注（可选）<input name="note" placeholder="尺码、颜色等" /></label></div><div class="calc-preview">预计利润 <strong id="preview-profit">¥0.00</strong><span>售价 - 折扣 - 商品成本 - 清关费用</span></div><button class="primary full" type="submit">保存订单</button></form></div></div>
+  <div class="modal-backdrop" id="modal"><div class="modal"><div class="modal-head"><div><p class="eyebrow">NEW RECORD</p><h2>新增订单</h2></div><button class="close" id="close-modal">×</button></div><form id="order-form"><div class="form-grid">
+    <div class="form-section wide">客户与商品</div>
+    <label>订单日期<input type="date" name="date" required /></label><label>客户姓名<input name="customer" placeholder="例如：Emma" required /></label>
+    <label class="wide">商品名称<input name="product" placeholder="例如：The Row 包" required /></label><label>颜色<input name="color" placeholder="例如：黑色" /></label><label>尺码<input name="size" placeholder="可留空" /></label>
+    <div class="form-section wide">采购与报价</div>
+    <label>原价币种<select name="currency"><option value="EUR">欧元 EUR</option><option value="USD">美元 USD</option><option value="GBP">英镑 GBP</option><option value="JPY">日元 JPY</option><option value="CNY">人民币 CNY</option></select></label>
+    <label>原价<input type="number" name="originalPrice" min="0" step="0.01" placeholder="0.00" /></label>
+    <label>折后比例<input type="number" name="dealRate" min="0" max="100" step="0.01" value="90" /><small>例如 90 表示按原价的 90% 购买</small></label>
+    <label>换算汇率<input type="number" name="exchangeRate" min="0" step="0.0001" placeholder="例如 7.50" /></label>
+    <label class="wide">客户成交价（人民币）<input type="number" name="sale" min="0" step="0.01" placeholder="自动计算，也可手动调整" required /></label>
+    <div class="form-section wide">成本与履约费用（人民币）</div>
+    <label>退税后商品成本<input type="number" name="cost" min="0" step="0.01" placeholder="0.00" required /></label><label>国际物流<input type="number" name="shipping" min="0" step="0.01" value="0" /></label>
+    <label>清关费用<input type="number" name="customs" min="0" step="0.01" value="0" /></label><label>国内运费<input type="number" name="localDelivery" min="0" step="0.01" value="0" /></label>
+    <label class="wide">其他费用<input type="number" name="otherCosts" min="0" step="0.01" value="0" /></label>
+    <label class="wide">备注<input name="note" placeholder="支付状态、物流信息或其他说明" /></label>
+  </div><div class="calc-preview">预计净利润 <strong id="preview-profit">¥0.00</strong><span id="profit-breakdown">成交价 - 退税后成本 - 物流 - 清关 - 其他费用</span></div><button class="primary full" type="submit">保存订单</button></form></div></div>
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
